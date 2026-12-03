@@ -6,8 +6,8 @@ joblib>=1.4
 pandera>=0.20
 google-play-scraper==1.2.7
 openai>=3.0,<4
-mlflow>=3.0,<4
-prefect>=3.0,<4
+mlflow==3.18.0
+prefect==3.9.3
 fastapi>=0.110
 uvicorn>=0.30
 prometheus-client>=0.20
