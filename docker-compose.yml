@@ -35,7 +35,7 @@ services:
     restart: unless-stopped
 
   prefect:
-    image: prefecthq/prefect:3-python3.11
+    image: prefecthq/prefect:3.9.3-python3.11
     command: prefect server start --host 0.0.0.0
     ports: ["4200:4200"]
     volumes:
@@ -49,12 +49,12 @@ services:
     restart: unless-stopped
 
   mlflow:
-    image: python:3.11-slim
+    image: python:3.11.18-slim@sha256:07d4824036af339fa1b6ef769cc99d9c10a141769538b52b3b597c84f7a7b535
     command:
       - sh
       - -c
       - >-
-        pip install --no-cache-dir 'mlflow>=3,<4' &&
+        pip install --no-cache-dir 'mlflow==3.18.0' &&
         mlflow server --host 0.0.0.0 --port 5000 --workers 1
         --backend-store-uri sqlite:////mlflow/mlflow.db
         --artifacts-destination /mlflow/artifacts
@@ -71,7 +71,7 @@ services:
     restart: unless-stopped
 
   postgres:
-    image: postgres:16
+    image: postgres:16.16@sha256:dd2bf3ce2dc83a81674cf7f217fcfd8a5009a4b325dda5b843bfee82a06cff6f
     environment:
       POSTGRES_USER: jkn
       POSTGRES_PASSWORD: jkn
@@ -87,7 +87,7 @@ services:
     restart: unless-stopped
 
   prometheus:
-    image: prom/prometheus:latest
+    image: prom/prometheus:v3.16.0
     volumes:
       - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prom-data:/prometheus
@@ -100,7 +100,7 @@ services:
     restart: unless-stopped
 
   grafana:
-    image: grafana/grafana:latest
+    image: grafana/grafana:13.3.1
     ports: ["3000:3000"]
     environment:
       GF_SECURITY_ADMIN_PASSWORD: ${GF_SECURITY_ADMIN_PASSWORD:-}
