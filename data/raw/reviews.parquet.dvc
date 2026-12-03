@@ -1,0 +1,5 @@
+outs:
+- md5: 7619d81ec7e7caef3b7bab5c2f61c5e1
+  size: 2125097
+  hash: md5
+  path: reviews.parquet

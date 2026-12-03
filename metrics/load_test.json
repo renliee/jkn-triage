@@ -1,0 +1,15 @@
+{
+  "n_requests": 500,
+  "concurrency": 10,
+  "errors": 0,
+  "error_rate": 0.0,
+  "p50_ms": 28.7,
+  "p95_ms": 40.1,
+  "p99_ms": 46.0,
+  "max_ms": 60.5,
+  "requests_per_s": 344.1,
+  "url": "http://localhost:8010",
+  "max_p95_ms": 300,
+  "time": "2026-11-24T10:58:15+00:00",
+  "passed": true
+}

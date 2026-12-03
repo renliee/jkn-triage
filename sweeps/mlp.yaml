@@ -1,0 +1,16 @@
+name: tfidf-mlp-grid
+method: grid
+metric:
+  name: val_macro_f1
+  goal: maximize
+parameters:
+  learning_rate:
+    values: [0.001, 0.0003]
+  hidden_size:
+    values: [128, 256]
+  dropout:
+    values: [0.2, 0.5]
+  epochs:
+    value: 5
+  batch_size:
+    value: 64

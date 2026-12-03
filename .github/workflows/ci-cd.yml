@@ -1,0 +1,78 @@
+name: ci-cd
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt && pip install --no-deps -e .
+      - run: ruff check .
+      - run: pytest -q
+
+  build:
+    name: build
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Image name
+        run: echo "IMAGE=ghcr.io/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
+      - run: docker build -t "$IMAGE:${{ github.sha }}" .
+      - name: Integration test
+        run: |
+          pip install -r requirements.txt && pip install --no-deps -e .
+          python scripts/train_fixture_model.py models/champion.joblib
+          docker run -d --name api -p 8000:8000 -v "$PWD/models:/app/models:ro" "$IMAGE:${{ github.sha }}"
+          for i in $(seq 1 30); do curl -sf localhost:8000/health && break; sleep 1; done
+          curl -sf -X POST localhost:8000/predict -H 'Content-Type: application/json' \
+            -d '{"reviews": ["kode otp tidak masuk terus"]}' | tee /dev/stderr | grep -q category
+      - name: Load test
+        run: python -m scripts.load_test --url http://localhost:8000 --n 500 --concurrency 10 --max-p95-ms 300
+      - name: API logs
+        if: always()
+        run: docker logs api || true
+      - name: Upload load test result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: load-test
+          path: metrics/load_test.json
+          if-no-files-found: ignore
+      - name: Push image
+        if: github.ref == 'refs/heads/main'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker tag "$IMAGE:${{ github.sha }}" "$IMAGE:latest"
+          docker push "$IMAGE:${{ github.sha }}" && docker push "$IMAGE:latest"
+
+  deploy:
+    name: deploy
+    needs: build
+    if: github.ref == 'refs/heads/main' && vars.DEPLOY_HOST != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ vars.DEPLOY_HOST }}
+          username: ${{ vars.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          script: |
+            cd ~/jkn-triage && git checkout -- 'data/*.dvc' && git pull && docker compose -f docker-compose.yml -f docker-compose.vm.yml up -d --build

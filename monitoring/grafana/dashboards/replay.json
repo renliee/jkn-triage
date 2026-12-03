@@ -1,0 +1,700 @@
+{
+  "uid": "jkn-replay",
+  "title": "REPLAY: JKN Triage dari data tersimpan (bukan live)",
+  "tags": [
+    "jkn-triage",
+    "replay"
+  ],
+  "timezone": "Asia/Jakarta",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "refresh": "",
+  "time": {
+    "from": "2026-08-31T00:00:00.000Z",
+    "to": "2026-10-12T00:00:00.000Z"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "week",
+        "label": "minggu",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "monitoring-db"
+        },
+        "query": "SELECT week_start FROM (SELECT DISTINCT week_start FROM replay_weekly) x ORDER BY 1 DESC",
+        "refresh": 2,
+        "sort": 0,
+        "includeAll": false,
+        "multi": false
+      }
+    ]
+  },
+  "annotations": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "text",
+      "title": "",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 3
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "**REPLAY, bukan monitoring live.** Sumber: tabel `replay_weekly`, `replay_urgency`, `replay_terms` yang diisi `scripts/replay.py` dari review asli yang sudah tersimpan, diputar ulang minggu demi minggu. Dashboard live ada di `JKN Triage: monitoring live`."
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "REPLAY alarm lonjakan minggu terpilih",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "monitoring-db"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 3,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "monitoring-db"
+          },
+          "refId": "A",
+          "format": "table",
+          "rawSql": "SELECT spike_alert::int AS lonjakan FROM replay_weekly WHERE week_start = '$week'",
+          "editorMode": "code",
+          "rawQuery": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "aman",
+                  "color": "green",
+                  "index": 0
+                },
+                "1": {
+                  "text": "alarm",
+                  "color": "red",
+                  "index": 1
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "REPLAY alarm drift minggu terpilih",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "monitoring-db"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 3,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "monitoring-db"
+          },
+          "refId": "A",
+          "format": "table",
+          "rawSql": "SELECT drift_alert::int AS drift FROM replay_weekly WHERE week_start = '$week'",
+          "editorMode": "code",
+          "rawQuery": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "aman",
+                  "color": "green",
+                  "index": 0
+                },
+                "1": {
+                  "text": "alarm",
+                  "color": "red",
+                  "index": 1
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "REPLAY review minggu terpilih",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "monitoring-db"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 3,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "monitoring-db"
+          },
+          "refId": "A",
+          "format": "table",
+          "rawSql": "SELECT n_reviews FROM replay_weekly WHERE week_start = '$week'",
+          "editorMode": "code",
+          "rawQuery": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 5,
+      "type": "table",
+      "title": "REPLAY kategori yang melonjak",
+      "description": "jumlah minggu ini >= 2 x median 8 minggu sebelumnya, minimal 30 review",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "monitoring-db"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 3,
+        "w": 12,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "monitoring-db"
+          },
+          "refId": "A",
+          "format": "table",
+          "rawSql": "SELECT week_start AS minggu, spikes AS lonjakan FROM replay_weekly WHERE spike_alert ORDER BY week_start DESC",
+          "editorMode": "code",
+          "rawQuery": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "REPLAY jumlah review per kategori per minggu",
+      "description": "kategori hasil prediksi model kecil",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "monitoring-db"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 7,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "monitoring-db"
+          },
+          "refId": "A",
+          "format": "time_series",
+          "rawSql": "SELECT week_start::timestamp AS time, n_akun_login AS akun_login, n_error_teknis AS error_teknis, n_layanan AS layanan, n_keluhan_umum AS keluhan_umum, n_bukan_keluhan AS bukan_keluhan FROM replay_weekly WHERE $__timeFilter(week_start::timestamp) ORDER BY 1",
+          "editorMode": "code",
+          "rawQuery": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 70,
+            "showPoints": "always",
+            "spanNulls": true,
+            "drawStyle": "bars",
+            "barAlignment": 0,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "akun_login"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#4e79a7"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "error_teknis"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e15759"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "layanan"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#f28e2b"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "keluhan_umum"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#76b7b2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "bukan_keluhan"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#9c9c9c"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "REPLAY psi_4w (ambang 0.2)",
+      "description": "PSI sebaran kategori minggu ini terhadap 4 minggu sebelumnya",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "monitoring-db"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 15,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "monitoring-db"
+          },
+          "refId": "A",
+          "format": "time_series",
+          "rawSql": "SELECT week_start::timestamp AS time, psi_4w FROM replay_weekly WHERE $__timeFilter(week_start::timestamp) ORDER BY 1",
+          "editorMode": "code",
+          "rawQuery": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "always",
+            "spanNulls": true,
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 0.2
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "REPLAY oov_rate dan pembanding 4 minggu",
+      "description": "porsi kata yang tidak dikenal model. alarm kalau naik lebih dari 10 poin",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "monitoring-db"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 15,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "monitoring-db"
+          },
+          "refId": "A",
+          "format": "time_series",
+          "rawSql": "SELECT week_start::timestamp AS time, oov_rate AS minggu_ini, oov_rate_ref AS empat_minggu_sebelumnya FROM replay_weekly WHERE $__timeFilter(week_start::timestamp) ORDER BY 1",
+          "editorMode": "code",
+          "rawQuery": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "always",
+            "spanNulls": true
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "REPLAY low_conf_share",
+      "description": "porsi prediksi dengan confidence di bawah 0.5",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "monitoring-db"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 15,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "monitoring-db"
+          },
+          "refId": "A",
+          "format": "time_series",
+          "rawSql": "SELECT week_start::timestamp AS time, low_conf_share FROM replay_weekly WHERE $__timeFilter(week_start::timestamp) ORDER BY 1",
+          "editorMode": "code",
+          "rawQuery": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "always",
+            "spanNulls": true
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "type": "table",
+      "title": "REPLAY peringkat urgensi minggu terpilih",
+      "description": "(jumlah review + jumlah membantu) x (minggu ini + 1) / (minggu lalu + 1)",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "monitoring-db"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 23,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "monitoring-db"
+          },
+          "refId": "A",
+          "format": "table",
+          "rawSql": "SELECT category AS kategori, this_week AS ini, last_week AS lalu, affected_users AS terdampak, growth AS kenaikan, urgency AS urgensi FROM replay_urgency WHERE week_start = '$week' ORDER BY urgency DESC",
+          "editorMode": "code",
+          "rawQuery": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    },
+    {
+      "id": 11,
+      "type": "table",
+      "title": "REPLAY kata yang naik paling tajam minggu terpilih",
+      "description": "lift = (porsi minggu ini + 0.01) / (porsi 4 minggu sebelumnya + 0.01), kata muncul di minimal 5 review",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "monitoring-db"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 23,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "monitoring-db"
+          },
+          "refId": "A",
+          "format": "table",
+          "rawSql": "SELECT term AS kata, n_this_week AS review, share_this_week AS porsi_ini, share_ref AS porsi_ref, lift FROM replay_terms WHERE week_start = '$week' ORDER BY lift DESC, n_this_week DESC",
+          "editorMode": "code",
+          "rawQuery": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    }
+  ]
+}

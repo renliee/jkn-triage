@@ -1,0 +1,97 @@
+app_id: app.bpjs.mobile
+lang: id
+country: id
+
+categories:
+  - akun_login
+  - error_teknis
+  - layanan
+  - keluhan_umum
+  - bukan_keluhan
+
+min_words: 5
+
+llm:
+  model: gpt-6-luna
+  base_url: null
+  api_key_env: OPENAI_API_KEY
+  reasoning_effort: medium
+  temperature: null
+  batch_size: 20
+  min_interval_s: 0
+  price_per_1m: [0.10, 0.50]
+  prompt_version: v2
+
+labelers:
+  terra_low:
+    model: gpt-6.1-terra
+    reasoning_effort: low
+    price_per_1m: [1.00, 5.00]
+  luna_medium:
+    model: gpt-6-luna
+    reasoning_effort: medium
+    price_per_1m: [0.10, 0.50]
+  luna_none:
+    model: gpt-6-luna
+    reasoning_effort: none
+    temperature: 0
+    price_per_1m: [0.10, 0.50]
+  qwen_lokal:
+    model: qwen3.5:9b
+    base_url: http://localhost:11434/v1
+    api_key_env: null
+    reasoning_effort: none
+    temperature: 0
+    price_per_1m: [0, 0]
+  sealion_lokal:
+    model: aisingapore/Gemma-SEA-LION-v4-4B-VL
+    base_url: http://localhost:11434/v1
+    api_key_env: null
+    reasoning_effort: null
+    temperature: 0
+    price_per_1m: [0, 0]
+  groq_gpt_oss:
+    model: openai/gpt-oss-120b
+    base_url: https://api.groq.com/openai/v1
+    api_key_env: GROQ_API_KEY
+    reasoning_effort: low
+    min_interval_s: 8
+    price_per_1m: [0, 0]
+
+train:
+  test_fraction: 0.2
+  random_state: 42
+  cv_folds: 4
+  grid_C: [0.5, 1, 2, 5, 10]
+
+schedule:
+  timezone: Asia/Jakarta
+  weekly: "0 7 * * 2"
+  monthly: "0 8 1 * *"
+
+retrain:
+  f1_drop_threshold: 0.05
+  monthly_label_sample: 300
+  monthly_window_days: 30
+
+verification:
+  n_human: 100
+  min_agreement: 0.80
+
+drift:
+  psi_alert: 0.2
+  min_reference: 200
+  oov_increase_alert: 0.10
+  spike_ratio: 2.0
+  spike_min_count: 30
+  history_weeks: 8
+  rising_top: 15
+  rising_min_count: 5
+
+paths:
+  raw: data/raw/reviews.parquet
+  labels: data/labels/labels.parquet
+  splits: data/splits
+  test_llm: data/labels/test_llm_labels.parquet
+  predictions: data/predictions.parquet
+  models: models

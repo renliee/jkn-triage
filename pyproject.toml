@@ -1,0 +1,28 @@
+[project]
+name = "jkn-triage"
+version = "0.1.0"
+description = "Klasifikasi keluhan review Mobile JKN"
+requires-python = ">=3.11"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/jkn_triage/label_llm.py" = ["E501"]
+
+[tool.ruff.lint.isort]
+known-third-party = ["wandb"]

@@ -1,0 +1,18 @@
+name: indobert-lite-bayes
+method: bayes
+metric:
+  name: val_macro_f1
+  goal: maximize
+parameters:
+  learning_rate:
+    distribution: log_uniform_values
+    min: 1.0e-5
+    max: 5.0e-5
+  batch_size:
+    values: [16, 32]
+  weight_decay:
+    values: [0.0, 0.01]
+  warmup_ratio:
+    values: [0.0, 0.1]
+  epochs:
+    value: 3

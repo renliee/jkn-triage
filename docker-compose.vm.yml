@@ -1,0 +1,12 @@
+services:
+  api:
+    ports: !override ["8000:8000"]
+
+  mlflow:
+    ports: !override ["127.0.0.1:5000:5000"]
+
+  prefect:
+    ports: !override ["127.0.0.1:4200:4200"]
+
+  prometheus:
+    ports: !override ["127.0.0.1:9090:9090"]

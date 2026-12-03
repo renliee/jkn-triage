@@ -1,0 +1,4 @@
+labeler,model,reasoning_effort,n,agreement,ci95,cohen_kappa,macro_f1,n_missing,input_tokens,output_tokens,cost_usd,cost_per_2000_usd,seconds,failed_batches
+terra_low,gpt-6.1-terra,low,100,0.94,0.047,0.917,0.938,0,5937,1090,0.0114,0.228,23.0,0
+luna_medium,gpt-6-luna,medium,100,0.94,0.047,0.917,0.935,0,5937,2796,0.002,0.04,28.1,0
+luna_none,gpt-6-luna,none,100,0.93,0.05,0.902,0.923,0,5937,1121,0.0012,0.024,12.1,0
